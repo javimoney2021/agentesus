@@ -126,7 +126,7 @@ async def on_app_command_error(interaction: discord.Interaction, error):
 
 @bot.event
 async def on_ready():
-    print(f"🤖 Bot conectado como {bot.user}")
+    print("🤖 Bot Agente SUS Conectado y Funcionando....!")
 
 
 @bot.event
