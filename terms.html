@@ -28,7 +28,7 @@
             <p class="eyebrow">Condiciones de servicio</p>
             <h1>Términos de uso</h1>
             <p class="lead">Reglas aplicables al uso de las funciones de Agente SUS dentro de la comunidad.</p>
-            <p class="meta">Vigentes desde el 23 de noviembre de 2026 · Responsable del proyecto: <strong>newhozzi2026</strong></p>
+            <p class="meta">Vigentes desde el 1 de diciembre de 2026 · Responsable del proyecto: <strong>newhozzi2026</strong></p>
             <div class="actions">
                 <a class="action-link secondary" href="policy.html">Consultar privacidad</a>
                 <a class="action-link secondary" href="index.html">Volver al inicio</a>
@@ -42,6 +42,7 @@
                 <a href="#servicio">Servicio</a>
                 <a href="#publicaciones">Publicaciones</a>
                 <a href="#eventos">Eventos</a>
+                <a href="#reportes">Reportes semanales</a>
                 <a href="#conducta">Conducta</a>
                 <a href="#staff">Staff</a>
                 <a href="#disponibilidad">Disponibilidad</a>
@@ -68,7 +69,7 @@
                     <p>
                         Agente SUS es una herramienta administrativa para un servidor autorizado. Automatiza publicaciones
                         informativas, edición de mensajes, inscripciones de eventos, listas de
-                        participantes, cargos temporales y consultas preventivas del staff.
+                        participantes, cargos temporales, reportes semanales y consultas preventivas del staff.
                     </p>
                     <p>El responsable del proyecto y de su operación es <strong>newhozzi2026</strong>.</p>
                 </section>
@@ -99,6 +100,35 @@
                         <li>El staff puede corregir o retirar una inscripción por error, fraude, duplicidad o incumplimiento de reglas.</li>
                         <li>Las restricciones regionales deben aplicarse para organizar eventos por comunidad o idioma, no para acosar ni discriminar características protegidas.</li>
                     </ul>
+                </section>
+
+                <section id="reportes">
+                    <h2>Reportes semanales del staff</h2>
+                    <p>
+                        <code>/reporte_semanal_sus</code> recibe formularios privados de Eventos, Feedback y Reportes.
+                        Cada área requiere su rol correspondiente; Gerencia puede acceder a todas. Se admite un reporte
+                        por cuenta, área y semana de lunes a domingo. Un mismo miembro puede informar en varias áreas
+                        si posee sus roles. El envío se permite sábados y domingos, en horario de Brasilia;
+                        Gerencia está exceptuada del horario, pero no del límite semanal.
+                    </p>
+                    <p>
+                        Los reportes deben contener únicamente información operativa agregada y correcta. No deben
+                        incluir contraseñas, tokens, información sensible ni datos personales de participantes o denunciados.
+                        La fecha escrita en el formulario es descriptiva; la semana se asigna según la fecha real de carga.
+                    </p>
+                    <p>
+                        Los lunes a las 07:00 BRT se entrega a Gerencia un Excel en el canal interno autorizado,
+                        acumulando las semanas cuyo domingo pertenece al mismo mes calendario. Una semana que cruza
+                        de mes se incluye completa en el mes de su domingo. El siguiente ciclo comienza sin las semanas
+                        del mes anterior. Si el bot estuvo fuera de línea, recupera las entregas pendientes al volver;
+                        si el período no contiene reportes, envía un aviso sin Excel vacío.
+                    </p>
+                    <p>
+                        Gerencia debe mantener privado el canal de entrega y limitar las copias descargadas a la
+                        finalidad administrativa. <code>/purgar_tablas_reportes</code> requiere confirmación y elimina los
+                        formularios almacenados del servidor, sin afectar otras funciones ni borrar Excel ya publicados.
+                        No se garantiza la entrega ante fallos de proveedores o permisos insuficientes.
+                    </p>
                 </section>
 
                 <section id="conducta">

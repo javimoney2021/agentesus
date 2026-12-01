@@ -12,7 +12,7 @@ from core.database import (
     heartbeat_db,
     init_db,
 )
-from modules import datos, posts, registro_eventos
+from modules import datos, posts, registro_eventos, reportes_semanales
 from core.activity import DiscordErrorSummary, record, report
 
 logger = logging.getLogger(__name__)
@@ -34,6 +34,9 @@ class MyBot(commands.Bot):
         datos.setup(self)
         posts.setup(self)
         registro_eventos.setup(self)
+        self.weekly_report_worker = reportes_semanales.setup(self)
+        if GUILD_ID:
+            self.weekly_report_worker.start()
 
         self.database_heartbeat_task.start()
         self.database_cleanup_task.start()
@@ -97,6 +100,9 @@ class MyBot(commands.Bot):
         await asyncio.sleep(30)
 
     async def close(self):
+        worker = getattr(self, 'weekly_report_worker', None)
+        if worker:
+            await worker.close()
         for task in (self.database_heartbeat_task, self.database_cleanup_task,
                      self.activity_task, self.database_status_task):
             task.cancel()

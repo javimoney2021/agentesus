@@ -28,7 +28,7 @@
             <p class="eyebrow">Documento público</p>
             <h1>Política de privacidad</h1>
             <p class="lead">Cómo Agente SUS accede, utiliza, conserva y protege la información necesaria para sus funciones.</p>
-            <p class="meta">Vigente desde el 23 de noviembre de 2026 · Responsable del proyecto: <strong>newhozzi2026</strong></p>
+            <p class="meta">Vigente desde el 1 de diciembre de 2026 · Responsable del proyecto: <strong>newhozzi2026</strong></p>
             <div class="actions">
                 <a class="action-link secondary" href="terms.html">Consultar términos</a>
                 <a class="action-link secondary" href="index.html">Volver al inicio</a>
@@ -43,6 +43,7 @@
                 <a href="#mensajes">Interacciones</a>
                 <a href="#finalidades">Finalidades</a>
                 <a href="#conservacion">Conservación</a>
+                <a href="#reportes">Reportes del staff</a>
                 <a href="#proveedores">Proveedores</a>
                 <a href="#derechos">Derechos</a>
                 <a href="#seguridad">Seguridad</a>
@@ -54,7 +55,7 @@
                     <h2>1. Alcance y responsable</h2>
                     <p>
                         Esta política se aplica al bot de Discord Agente SUS y a sus funciones de publicaciones
-                        y eventos dentro del servidor donde está autorizado. El responsable operativo del
+                        y eventos, incluidos reportes semanales del staff, dentro del servidor donde está autorizado. El responsable operativo del
                         proyecto es <strong>newhozzi2026</strong>.
                     </p>
                     <p>
@@ -74,6 +75,7 @@
                         <li>Discord ID e ID Espacial añadidas por staff autorizado a controles preventivos o blacklist.</li>
                         <li>Contenido, archivos adjuntos, canal y posible hilo de una publicación inmediata.</li>
                         <li>ID de Discord, servidor y fecha límite de enfriamiento cuando el usuario solicita eliminar sus datos.</li>
+                        <li>Reportes semanales: ID y nombre de usuario de Discord, nombre visible al cargar, área, semana, fecha/hora y respuestas operativas del formulario.</li>
                     </ul>
                     <p>El bot no solicita contraseñas, tokens de usuario, correos electrónicos ni información financiera.</p>
                 </section>
@@ -102,6 +104,7 @@
                         <li>Recordar perfiles de inscripción para eventos futuros y evitar IDs Espaciales duplicadas.</li>
                         <li>Permitir consultas preventivas y controles de participación por staff autorizado.</li>
                         <li>Mantener la seguridad, integridad y continuidad técnica de las funciones declaradas.</li>
+                        <li>Consolidar la actividad semanal declarada por moderadores y entregar informes internos a Gerencia.</li>
                     </ul>
                 </section>
 
@@ -120,6 +123,42 @@
                     <p>
                         Cuando el tratamiento deje de ser necesario para la función declarada, los datos deberán eliminarse,
                         salvo que exista una obligación legal válida que exija conservarlos.
+                    </p>
+                </section>
+
+                <section id="reportes">
+                    <h2>Reportes semanales: acceso, conservación y exportaciones</h2>
+                    <p>
+                        Los formularios de <code>/reporte_semanal_sus</code> son efímeros y están restringidos por rol.
+                        Sus respuestas se guardan en PostgreSQL de Aiven para elaborar informes administrativos.
+                        No se solicita información personal de terceros: las notas deben limitarse a novedades operativas
+                        sin identificar participantes, denunciantes o denunciados.
+                    </p>
+                    <p>
+                        Cada lunes a las 07:00 BRT se genera en memoria un Excel por áreas con nombres de moderadores,
+                        sus IDs de Discord, fechas y respuestas. Se publica en el canal interno configurado y se menciona
+                        a Gerencia. A diferencia del Excel efímero de cierre de eventos, este archivo es un mensaje de
+                        canal visible para quienes tengan acceso; el administrador debe restringirlo a personal autorizado.
+                    </p>
+                    <p>
+                        Las entregas son acumulativas por mes calendario de la semana reportada, asignada al mes de su
+                        domingo. Las entregas pendientes se recuperan después de una desconexión. Los datos de meses
+                        anteriores dejan de incluirse en los nuevos ciclos, pero no se eliminan automáticamente de la DB:
+                        se conservan hasta su purga administrativa o eliminación justificada a solicitud del interesado.
+                        Gerencia debe revisar periódicamente su necesidad y no conservarlos más tiempo del necesario.
+                    </p>
+                    <p>
+                        <code>/purgar_tablas_reportes</code>, exclusivo de Gerencia y con confirmación, elimina todos los
+                        reportes almacenados del servidor. Se conserva un registro técnico mínimo de fechas de entrega,
+                        servidor e IDs de mensajes para evitar envíos duplicados; no contiene respuestas ni identidades de
+                        moderadores. La purga no borra archivos ya enviados, copias descargadas ni respaldos del proveedor.
+                        Esas copias deben revisarse y eliminarse cuando dejen de ser necesarias.
+                    </p>
+                    <p>
+                        Las solicitudes de acceso, corrección o eliminación de reportes propios se realizan mediante
+                        <strong>#soporte</strong> ante <strong>newhozzi2026</strong> o Gerencia. El comando
+                        <code>/eliminar_datos</code> está limitado a perfiles e inscripciones de eventos y no elimina estos
+                        reportes; las solicitudes sobre ellos requieren revisión específica y la gestión de sus copias.
                     </p>
                 </section>
 
@@ -156,7 +195,8 @@
                     <p>
                         Se aplican controles de acceso por roles y permisos, credenciales mediante variables de entorno
                         y proveedores de infraestructura con mecanismos de protección. Las consultas administrativas y la
-                        exportación de cierre se muestran mediante respuestas efímeras al miembro autorizado. Ningún sistema es infalible;
+                        exportación de cierre se muestran mediante respuestas efímeras al miembro autorizado. Los Excel
+                        de reportes semanales se entregan en el canal interno de Gerencia, no en efímero. Ningún sistema es infalible;
                         ante un incidente se investigará, limitará el acceso y se realizarán las notificaciones exigidas
                         por Discord o la legislación aplicable.
                     </p>
