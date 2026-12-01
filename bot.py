@@ -16,10 +16,17 @@ from modules import datos, posts, registro_eventos
 from core.activity import DiscordErrorSummary, record, report
 
 logger = logging.getLogger(__name__)
+aiven_logger = logging.getLogger('AIVEN')
 
 
 class MyBot(commands.Bot):
+    def announce_operational(self):
+        if self.is_ready() and self.db_ready and not self.operational_announced:
+            self.operational_announced = True
+            print("🤖 Bot Agente SUS Conectado y Funcionando....!")
+
     async def setup_hook(self):
+        self.operational_announced = False
         self.db_ready = await init_db()
         self.next_db_check = 0
         self.db_retry_seconds = 60
@@ -31,6 +38,7 @@ class MyBot(commands.Bot):
         self.database_heartbeat_task.start()
         self.database_cleanup_task.start()
         self.activity_task.start()
+        self.database_status_task.start()
 
         if not GUILD_ID:
             print("❌ Falta GUILD_ID en las variables de entorno. No sincronizo comandos.")
@@ -60,6 +68,7 @@ class MyBot(commands.Bot):
             self.db_retry_seconds = 60
             self.next_db_check = time.monotonic() + DB_HEARTBEAT_HOURS * 3600
             logger.info('PostgreSQL disponible; siguiente check en %sh', DB_HEARTBEAT_HOURS)
+            self.announce_operational()
         else:
             self.next_db_check = time.monotonic() + self.db_retry_seconds
             self.db_retry_seconds = min(1800, self.db_retry_seconds * 2)
@@ -77,7 +86,10 @@ class MyBot(commands.Bot):
     @tasks.loop(minutes=15)
     async def activity_task(self):
         report()
-        logger.info('HEALTH db_ready=%s', self.db_ready)
+
+    @tasks.loop(hours=12)
+    async def database_status_task(self):
+        aiven_logger.info('Salud_DB_READY=%s', self.db_ready)
 
     @database_cleanup_task.before_loop
     async def before_cleanup(self):
@@ -86,7 +98,7 @@ class MyBot(commands.Bot):
 
     async def close(self):
         for task in (self.database_heartbeat_task, self.database_cleanup_task,
-                     self.activity_task):
+                     self.activity_task, self.database_status_task):
             task.cancel()
         await super().close()
 
@@ -126,7 +138,10 @@ async def on_app_command_error(interaction: discord.Interaction, error):
 
 @bot.event
 async def on_ready():
-    print("🤖 Bot Agente SUS Conectado y Funcionando....!")
+    if bot.db_ready:
+        bot.announce_operational()
+    else:
+        logger.warning('Discord conectado; esperando conexion con PostgreSQL para confirmar funcionamiento.')
 
 
 @bot.event

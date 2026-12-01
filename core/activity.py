@@ -10,6 +10,28 @@ logger = logging.getLogger(__name__)
 counts = Counter()
 recent = {}
 alerts = {}
+EVENT_LABELS = {
+    'gateway.disconnect': 'desconexiones de Discord',
+    'gateway.resume': 'sesiones de Discord reanudadas',
+    'db.cleanup': 'limpiezas de datos caducados',
+    'db.healthcheck': 'comprobaciones de Aiven',
+    'db.healthcheck_failed': 'comprobaciones fallidas de Aiven',
+    'db.connect_attempt': 'intentos de conexion con Aiven',
+    'discord.command_failed': 'comandos con error',
+    'discord.interaction_received': 'interacciones recibidas',
+    'discord.participants_operation': 'operaciones del panel de participantes',
+    'discord.post_send': 'intentos de envio de publicaciones',
+    'discord.reaction': 'intentos de agregar reacciones',
+    'discord.429': 'limites de solicitudes de Discord (HTTP 429)',
+}
+
+
+def event_label(kind):
+    if kind in EVENT_LABELS:
+        return EVENT_LABELS[kind]
+    if kind.startswith('discord.') and kind.split('.')[-1].isdigit():
+        return 'errores HTTP de Discord ' + kind.split('.')[-1]
+    return kind
 
 
 @contextmanager
@@ -40,12 +62,15 @@ def record(kind):
     threshold = 5 if kind in ('discord.429', 'gateway.resume', 'gateway.disconnect') else 60
     if len(window) >= threshold and now - alerts.get(kind, -300) >= 300:
         alerts[kind] = now
-        logger.warning('ACTIVITY burst kind=%s count=%s window=60s', kind, len(window))
+        logger.warning('Actividad elevada: %s: %s eventos en 60 segundos. Revisar si persiste.',
+                       event_label(kind), len(window))
 
 
 def report():
     if counts:
-        logger.info('ACTIVITY 15min operation_counts=%s', dict(counts))
+        summary = '; '.join(f'{event_label(kind)}: {count}'
+                            for kind, count in counts.items())
+        logger.info('Actividad de los ultimos 15 minutos: %s', summary)
         counts.clear()
 
 
