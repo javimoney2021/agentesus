@@ -44,7 +44,7 @@ EDIT_USERS_PER_PAGE = 20
 BLACKLIST_MAX_ITEMS = 12
 STAFF_PANEL_THUMBNAIL_URL = (
     "https://pub-a09b3609b6b34dfab5c7aa7742cd1a8a.r2.dev/"
-    "Purple%20jack%20Harcode/Kill.png"
+    "AgenteSUS/Thumb%20Eventos.png"
 )
 ADMIN_PANEL_THUMBNAIL_URL = (
     "https://pub-a09b3609b6b34dfab5c7aa7742cd1a8a.r2.dev/"
@@ -1739,6 +1739,9 @@ class RegistroEventos:
         if not event:
             await send_ephemeral(interaction, "No hay eventos activos.")
             return
+        if event["status"] != "closed":
+            await send_ephemeral(interaction, "Primero debes cerrar las inscripciones antes de finalizar el evento.")
+            return
         if interaction.message is None:
             await send_ephemeral(interaction, "No se pudo identificar el panel de eventos.")
             return
@@ -1747,7 +1750,7 @@ class RegistroEventos:
             title="Confirmar Finalización",
             description=(
                 f"¿Deseas finalizar **{event['event_name']}**?\n\n"
-                "Se cerrarán las inscripciones, recibirás un Excel privado, se publicará "
+                "Recibirás un Excel privado, se publicará "
                 "la lista final de menciones y se retirarán los cargos después de 5 segundos."
             ),
             color=discord.Color.red(),
@@ -1788,6 +1791,9 @@ class RegistroEventos:
             await interaction.response.edit_message(
                 content="Este evento ya no está activo.", embed=None, view=None
             )
+            return
+        if event["status"] != "closed":
+            await send_ephemeral(interaction, "Primero debes cerrar las inscripciones antes de finalizar el evento.")
             return
         if interaction.guild.id in self.finishing_guilds:
             await send_ephemeral(interaction, "Este evento ya se esta finalizando.")
